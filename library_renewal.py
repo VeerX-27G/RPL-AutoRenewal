@@ -238,9 +238,10 @@ def renew_book(driver, wait, book: Book) -> Entry:
         # find_elements (not a wait): no 'Renew' button is an answer, not something to time out on.
         buttons = card.find_elements(By.XPATH, CARD_XPATHS["'Renew' button"])
         if buttons:
+            driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", buttons[0])
             wait.until(EC.element_to_be_clickable(buttons[0])).click()
             driver.refresh()  # Refresh to ensure that the book's status is updated after renewal.
-            return Entry("RENEWED", f"{label}.")
+            return Entry("✅ RENEWED", f"{label}.")
 
         left = renewals_left(card)
         if left == 0:
@@ -251,10 +252,10 @@ def renew_book(driver, wait, book: Book) -> Entry:
                 f"{label}; there is no Renew button and the renewals-left information could not be found. "
                 "Please return the book to an RPL library today.",
             )
-        return Entry("ERROR", f'Could not renew "{book.name}" (due {fmt(book.due)}) despite {left} renewals remaining.')
+        return Entry("ERROR", f'❌ Could not renew "{book.name}" (due {fmt(book.due)}) despite {left} renewals remaining.')
     except Exception as e:
         print(f"❌ Could not renew a book: {type(e).__name__}")
-        return Entry("ERROR", f"Could not renew {label} ({describe(e)}).")
+        return Entry("ERROR", f"❌ Could not renew {label} ({describe(e)}).")
 
 
 def run(driver, wait, today: date, entries: list[Entry]) -> None:
@@ -273,7 +274,7 @@ def run(driver, wait, today: date, entries: list[Entry]) -> None:
             entries.append(Entry("ERROR", f"Could not read the due date ('{book.due_text}') of {book.name}."))
             outcome = "due date unreadable"
         elif book.due > renew_until:
-            entries.append(Entry("NOT DUE", f"{book.name} (due {fmt(book.due)}); no renewal attempted."))
+            entries.append(Entry("🟡 NOT DUE", f"{book.name} (due {fmt(book.due)}); no renewal attempted."))
             outcome = "not due yet"
         else:
             entry = renew_book(driver, wait, book)
