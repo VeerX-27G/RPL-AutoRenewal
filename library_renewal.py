@@ -241,7 +241,7 @@ def renew_book(driver, wait, book: Book) -> Entry:
             driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", buttons[0])
             wait.until(EC.element_to_be_clickable(buttons[0])).click()
             driver.refresh()  # Refresh to ensure that the book's status is updated after renewal.
-            return Entry("✅ RENEWED", f"{label}.")
+            return Entry("RENEWED", f"{label}.")
 
         left = renewals_left(card)
         if left == 0:
@@ -274,7 +274,7 @@ def run(driver, wait, today: date, entries: list[Entry]) -> None:
             entries.append(Entry("ERROR", f"Could not read the due date ('{book.due_text}') of {book.name}."))
             outcome = "due date unreadable"
         elif book.due > renew_until:
-            entries.append(Entry("🟡 NOT DUE", f"{book.name} (due {fmt(book.due)}); no renewal attempted."))
+            entries.append(Entry("NOT DUE", f"{book.name} (due {fmt(book.due)}); no renewal attempted."))
             outcome = "not due yet"
         else:
             entry = renew_book(driver, wait, book)
