@@ -238,6 +238,7 @@ def renew_book(driver, wait, book: Book) -> Entry:
         # find_elements (not a wait): no 'Renew' button is an answer, not something to time out on.
         buttons = card.find_elements(By.XPATH, CARD_XPATHS["'Renew' button"])
         if buttons:
+            driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", buttons[0])
             wait.until(EC.element_to_be_clickable(buttons[0])).click()
             driver.refresh()  # Refresh to ensure that the book's status is updated after renewal.
             return Entry("RENEWED", f"{label}.")
